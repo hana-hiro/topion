@@ -86,26 +86,52 @@ Topion is made DRY ([don't repeat yourself](https://en.wikipedia.org/wiki/Don%27
 Do the followings:
 
 1.  Define a `struct` inheriting `public Topion`.
-2.  Write any number of `TOPION_ADD_****(...);` needed for your program.
+2.  To accept switches, write any number of `TOPION_ADD_****(...);`.
+3.  To accept standalone arguments, write one of `TOPION_STANDALONE_****(...);`.
+
+Here, "standalone" means arguments that are not associated with any switch (referred to as "operand" in POSIX).
+
+### Define a switch
 
 Available `TOPION_ADD_****` are formally defined with the regular expression as `/TOPION_TOPION_ADD_[MO]D?S?A?C?/`, and the arguments are
 
-1.  `T` (any `TOPION_ADD_****` requires): The type of the variable.
+1.  `T` (any `TOPION_ADD_****` requires)
+    -   The type of the variable.
     -   In case `T` is `bool`, then the value becomes `true` if the switch is specified and `false` otherwise. In this case, the switch cannot take a parameter string.
     -   Otherwise, the switch must take a parameter string and converts it into the type. See also the `CONV` argument.
-    -   In case it is not any of `bool`, `char`, `std::string`, `short`, `unsigned short`, `int` (including the ones modified by `unsigned`, `long` and/or `long long`), `float` or `double`, the option `CONV` is also required.
-2.  `var` (any `TOPION_ADD_****` requires): The name of the switch, and also the name of the variable. The name should NOT begin with **topion_** (lowercase, uppercase or mixed) since such a name may be used for Topion-specific behaviors. See also the `short` argument.
-3.  `defaultval` (only when `D` is in `****`): The default value of `var`. By default, `var` is initialized by the constructor without any argument.
-4.  `short` (only when `S` is in `****`): The short switch name.
+2.  `var` (any `TOPION_ADD_****` requires)
+    -   The name of the switch, and also the name of the variable.
+    -   The name should NOT begin with **topion_** (lowercase, uppercase or mixed) since such a name may be used for Topion-specific behaviors.
+    -   In case `var` consists of one character, it can be specified by the short style like `-a` rather than `--a`; see the description for `short` argument.
+3.  `defaultval` (only when `D` is in `****`)
+    -   The default value of `var`.
+    -   By default, `var` is initialized by the constructor of `T` with no argument.
+4.  `short` (only when `S` is in `****`)
+    -   The short switch name.
     -   In case `var` consists of one character, then only the short option like "`-a`" is available. In this case `short` option cannot be specified.
     -   In case `var` consists of two or more characters and `short` is specified, then the former becomes the long option like "`--abc`" while the latter becomes the short option like "`-a`".
     -   In case `var` consists of two or more characters and `short` is NOT specified, then only the long option like "`--abc`" is available.
-5.  `argname` (only when `A` is in `****`): The description of the parameter when displaying the usage. By default `T` is used.
-6.  `CONV` (only when `C` is in `****`): How to convert the string to a value of type `T`. For the types above, the conversion function is defined in the library. This must be a functional object of type `bool(void * target, const std::string & s)`, where
-    -   `target` is a pointer to `T` at which we store the value (i.e., you call `static_cast<std::string *>(target)) = value`),
-    -   `s` is the parameter, and
-    -   the returned `bool` value is `true` if the conversion is succeeded or `false` otherwise.
-7.  `desc` (any `TOPION_ADD_****` requires): The description of the switch used to displaying the usage.
+5.  `argname` (only when `A` is in `****`)
+    -   The description of the parameter when displaying the usage.
+    -   If not specified, the type name of `T` is used.
+6.  `CONV` (only when `C` is in `****`)
+    -   How to convert the string to a value of type `T`.
+    -   It can be omitted if `T` is one of `bool`, `char`, `std::string`, `short`, `unsigned short`, `int` (including the ones modified by `unsigned`, `long` and/or `long long`), `float` or `double`; predetermined conversion is used.
+    -   This must be a functional object of type `bool(void * target, const std::string & s)`, where
+        -   `target` is a pointer to `T` at which we store the value (i.e., `*(static_cast<T*>(target)) = value` is called),
+        -   `s` is the parameter, and
+        -   the returned `bool` value is `true` if the conversion is succeeded or `false` otherwise.
+7.  `desc` (any `TOPION_ADD_****` requires)
+    -   The description of the switch used to displaying the usage.
+
+### Define standalone arguments (operands)
+
+Definitions of standalone arguments (operands) can be described as follows:
+
+- `TOPION_STANDALONE_ATLEAST(num_min, argname)`: At least `num_min` arguments are needed.
+- `TOPION_STANDALONE_ATMOST(num_max, argname)`: At most `num_max` arguments are accepted. Note that "0 argument" is acceptable.
+- `TOPION_STANDALONE_BETWEEN(num_min, num_max, argname)`: Between `num_min` and `num_max` arguments are needed.
+- `TOPION_STANDALONE_JUST(num, argname)`: Just `num` arguments are needed.
 
 ### Methods
 
