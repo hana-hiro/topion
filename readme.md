@@ -93,7 +93,17 @@ Here, "standalone" means arguments that are not associated with any switch (refe
 
 ### Define a switch
 
-Available `TOPION_ADD_****` are formally defined with the regular expression as `/TOPION_TOPION_ADD_[MO]D?S?A?C?/`, and the arguments are
+Available `TOPION_ADD_****` are formally defined with the regular expression as `/TOPION_ADD_[MO]D?S?A?C?/`, where each character represents:
+
+- `M`: Mandatory
+- `O`: Optional
+- `D`: To specify default value
+- `S`: To define short switch in addition to long switch
+- `A`: To specify argument name (for displaying the help)
+- `C`: The function to convert the argument string to the specified type
+
+The arguments are as follows, which varies by the switch definition above.  
+For avoidance of doubt, order of arguments are the same as that of the following list, and the number of arguments varies. For example, `TOPION_ADD_MC` requires the arguments `(T, var, CONV, desc)`, while `TOPION_ADD_MDC` requires the arguments `(T, var, defaultval, CONV, desc)` (`defaultval` inserted before `CONV`).
 
 1.  `T` (any `TOPION_ADD_****` requires)
     -   The type of the variable.
@@ -121,6 +131,7 @@ Available `TOPION_ADD_****` are formally defined with the regular expression as 
         -   `target` is a pointer to `T` at which we store the value (i.e., `*(static_cast<T*>(target)) = value` is called),
         -   `s` is the parameter, and
         -   the returned `bool` value is `true` if the conversion is succeeded or `false` otherwise.
+    - Please refer to the examples in `topion_sample_mandatory.cpp` and `topion_sample_optional.cpp`
 7.  `desc` (any `TOPION_ADD_****` requires)
     -   The description of the switch used to displaying the usage.
 
